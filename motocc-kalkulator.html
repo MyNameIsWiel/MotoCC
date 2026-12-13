@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f5f2">
+<title>MotoCC — Kalkulator Mesin</title>
+<style>
+:root{--bg:#f4f5f2;--paper:#fff;--ink:#202522;--muted:#788078;--line:#e4e8e1;--accent:#a8d64e;--accent-dark:#557b1e;--soft:#eff6e4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.wrap{max-width:850px;margin:0 auto;padding:22px 18px 50px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 20px;border-bottom:1px solid var(--line)}
+.logo{font-size:18px;font-weight:900;letter-spacing:1.4px}.logo span{color:var(--accent-dark)}
+.smalltop{font-size:11px;color:var(--muted)}
+nav{display:flex;gap:8px;margin:22px 0}
+nav button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:11px 17px;border-radius:9px;font-weight:700;cursor:pointer}
+nav button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.page{display:none}.page.active{display:block}
+h1{font-size:27px;margin:8px 0 6px;letter-spacing:-.7px}.intro{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:7px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none}
+input:focus,select:focus{border-color:#91bc3d}
+.unit{font-size:10px;color:#969e95;margin-top:5px}
+.result{background:var(--soft);border-radius:12px;padding:17px;margin-top:17px}
+.result .caption{font-size:10px;letter-spacing:1px;font-weight:800;color:var(--accent-dark)}
+.big{font-size:35px;font-weight:800;letter-spacing:-1px;margin:5px 0;color:#27321d}
+.result p{font-size:11px;color:#68745c;margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat small{display:block;color:var(--muted);font-size:10px;font-weight:700}.stat strong{font-size:19px;display:block;margin-top:5px}
+.formula{font-size:11px;color:var(--muted);line-height:1.6;margin-top:14px}
+button.action{border:0;background:var(--accent);color:#243019;border-radius:9px;padding:12px 16px;font-weight:800;cursor:pointer}
+button.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:12px 16px;font-weight:700;cursor:pointer}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;min-width:400px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:10px}
+td input{padding:9px;min-width:90px}
+.chartbox{height:240px;position:relative;margin-top:14px;border:1px solid var(--line);border-radius:11px;padding:8px;background:#fff}
+canvas{width:100%;height:100%;display:block}
+.notice{font-size:11px;color:#72796f;line-height:1.6;background:#f7f8f5;border-left:3px solid var(--accent);padding:11px 13px;margin-top:14px;border-radius:0 8px 8px 0}
+.empty{color:var(--muted);font-size:12px;padding:12px 0}
+footer{text-align:center;color:#9aa198;font-size:10px;margin-top:28px}
+@media(max-width:560px){.wrap{padding:15px 13px 35px}.grid{gap:11px}.card{padding:16px}h1{font-size:24px}.big{font-size:31px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">MOTO<span>CC</span></div><div class="smalltop">MOTORCYCLE ENGINE TOOLS</div></header>
+<nav>
+<button class="active" data-page="ccPage">01&nbsp; Kalkulator CC</button>
+<button data-page="dynoPage">02&nbsp; Tes Dyno</button>
+</nav>
+
+<section id="ccPage" class="page active">
+<h1>Kalkulator kapasitas mesin</h1>
+<p class="intro">Masukkan diameter piston dan langkah piston untuk mengetahui kapasitas mesin motor.</p>
+<div class="card">
+<h2>Ukuran mesin</h2>
+<div class="grid">
+ <div><label for="bore">DIAMETER PISTON / BORE</label><input id="bore" type="number" min="0" step="0.01" value="57"><div class="unit">mm</div></div>
+ <div><label for="stroke">LANGKAH PISTON / STROKE</label><input id="stroke" type="number" min="0" step="0.01" value="58.7"><div class="unit">mm</div></div>
+ <div><label for="cylinders">JUMLAH SILINDER</label><select id="cylinders"><option value="1">1 silinder</option><option value="2">2 silinder</option><option value="3">3 silinder</option><option value="4">4 silinder</option></select></div>
+</div>
+<div class="result"><div class="caption">KAPASITAS MESIN</div><div class="big" id="ccResult">149,75 cc</div><p id="ccDesc">149,75 cc per silinder × 1 silinder</p></div>
+<div class="stats">
+ <div class="stat"><small>KAPASITAS PER SILINDER</small><strong id="singleResult">149,75 cc</strong></div>
+ <div class="stat"><small>LUAS PENAMPANG PISTON</small><strong id="areaResult">25,52 cm²</strong></div>
+</div>
+<div class="formula">Rumus: π ÷ 4 × bore² × stroke × jumlah silinder ÷ 1.000. Bore dan stroke menggunakan satuan mm.</div>
+<div class="actions"><button class="secondary" id="resetCC">Reset ukuran</button></div>
+</div>
+</section>
+
+<section id="dynoPage" class="page">
+<h1>Tes dyno</h1>
+<p class="intro">Masukkan data torsi dan RPM dari hasil pengukuran dyno. MotoCC menghitung perkiraan tenaga dan menggambar kurva daya.</p>
+<div class="card">
+<h2>Data pengukuran</h2>
+<div class="table-wrap">
+<table><thead><tr><th>PUTARAN (RPM)</th><th>TORSI (Nm)</th><th>DAYA (HP)</th></tr></thead><tbody id="dynoRows"></tbody></table>
+</div>
+<div class="actions"><button class="action" id="addRow">+ Tambah titik data</button><button class="secondary" id="calculateDyno">Hitung & gambar grafik</button></div>
+<div class="result"><div class="caption">DAYA TERTINGGI DARI DATA</div><div class="big" id="peakHP">— HP</div><p id="peakInfo">Isi data RPM dan torsi, lalu hitung.</p></div>
+<div class="stats">
+ <div class="stat"><small>DAYA TERTINGGI</small><strong id="peakKW">— kW</strong></div>
+ <div class="stat"><small>TORSI TERTINGGI</small><strong id="peakTorque">— Nm</strong></div>
+</div>
+<h2 style="margin:20px 0 8px">Grafik tenaga</h2>
+<div class="chartbox"><canvas id="dynoChart" aria-label="Grafik tenaga berdasarkan RPM"></canvas></div>
+<div class="notice">HP dihitung dari torsi × RPM ÷ 7.121. Hasil ini merupakan perhitungan dari data yang dimasukkan, bukan pengukuran langsung. Gunakan data dari pengujian profesional; jangan melakukan pengujian motor di jalan umum.</div>
+</div>
+</section>
+<footer>MOTOCC • SIMPLE ENGINE CALCULATOR</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===btn));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.page));
+ if(btn.dataset.page==='dynoPage') drawChart(lastPoints);
+}));
+function calcCC(){
+ const b=+$('bore').value,s=+$('stroke').value,c=+$('cylinders').value;
+ if(!(b>0&&s>0)){ $('ccResult').textContent='— cc';$('ccDesc').textContent='Masukkan angka lebih dari nol.';$('singleResult').textContent='—';$('areaResult').textContent='—';return; }
+ const one=Math.PI/4*b*b*s/1000,total=one*c,area=Math.PI/4*b*b/100;
+ $('ccResult').textContent=fmt(total)+' cc';$('ccDesc').textContent=fmt(one)+' cc per silinder × '+c+' silinder';
+ $('singleResult').textContent=fmt(one)+' cc';$('areaResult').textContent=fmt(area)+' cm²';
+}
+['bore','stroke','cylinders'].forEach(id=>$(id).addEventListener('input',calcCC));
+$('resetCC').onclick=()=>{$('bore').value=57;$('stroke').value=58.7;$('cylinders').value='1';calcCC()};
+let lastPoints=[];
+function addRow(rpm='',torque=''){
+ const tr=document.createElement('tr');
+ tr.innerHTML='<td><input type="number" min="0" placeholder="RPM" class="rpm"></td><td><input type="number" min="0" step="0.1" placeholder="Nm" class="torque"></td><td class="hp">—</td>';
+ tr.querySelector('.rpm').value=rpm;tr.querySelector('.torque').value=torque;
+ $('dynoRows').appendChild(tr);
+}
+$('addRow').onclick=()=>addRow();
+function readPoints(){
+ return [...$('dynoRows').querySelectorAll('tr')].map(tr=>{
+  const rpm=+tr.querySelector('.rpm').value,torque=+tr.querySelector('.torque').value;
+  return {rpm,torque,hp:rpm>0&&torque>0?rpm*torque/7121:0};
+ }).filter(p=>p.hp>0).sort((a,b)=>a.rpm-b.rpm);
+}
+function calculateDyno(){
+ const points=readPoints();
+ [...$('dynoRows').querySelectorAll('tr')].forEach(tr=>{
+  const rpm=+tr.querySelector('.rpm').value,torque=+tr.querySelector('.torque').value;
+  tr.querySelector('.hp').textContent=rpm>0&&torque>0?fmt(rpm*torque/7121):'—';
+ });
+ lastPoints=points;
+ if(!points.length){$('peakHP').textContent='— HP';$('peakInfo').textContent='Masukkan minimal satu titik data yang valid.';$('peakKW').textContent='— kW';$('peakTorque').textContent='— Nm';drawChart([]);return}
+ const peak=points.reduce((a,b)=>a.hp>b.hp?a:b),maxT=points.reduce((a,b)=>a.torque>b.torque?a:b);
+ $('peakHP').textContent=fmt(peak.hp)+' HP';$('peakInfo').textContent='Puncak daya pada '+peak.rpm.toLocaleString('id-ID')+' RPM';
+ $('peakKW').textContent=fmt(peak.hp*0.7457)+' kW';$('peakTorque').textContent=fmt(maxT.torque)+' Nm';
+ drawChart(points);
+}
+$('calculateDyno').onclick=calculateDyno;
+function drawChart(points){
+ const canvas=$('dynoChart'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,rect.height*dpr);
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+ const w=rect.width,h=rect.height,pad={l:38,r:12,t:15,b:29},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+ ctx.clearRect(0,0,w,h);ctx.font='10px Arial';ctx.strokeStyle='#e8ece5';ctx.fillStyle='#8a9388';ctx.lineWidth=1;
+ if(!points.length){ctx.fillText('Grafik akan muncul setelah data dihitung.',pad.l+8,h/2);return}
+ const minX=Math.min(...points.map(p=>p.rpm)),maxX=Math.max(...points.map(p=>p.rpm));
+ const maxY=Math.max(1,...points.map(p=>p.hp))*1.15;
+ for(let i=0;i<=4;i++){const y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText((maxY*(1-i/4)).toFixed(1),3,y+3)}
+ const x=p=>pad.l+(maxX===minX?.5:(p.rpm-minX)/(maxX-minX))*cw;
+ const y=p=>pad.t+ch-(p.hp/maxY)*ch;
+ ctx.strokeStyle='#78a832';ctx.lineWidth=2.5;ctx.beginPath();
+ points.forEach((p,i)=>i?ctx.lineTo(x(p),y(p)):ctx.moveTo(x(p),y(p)));ctx.stroke();
+ points.forEach(p=>{ctx.fillStyle='#78a832';ctx.beginPath();ctx.arc(x(p),y(p),4,0,Math.PI*2);ctx.fill()});
+ ctx.fillStyle='#7d877c';ctx.textAlign='center';ctx.fillText(minX.toLocaleString('id-ID')+' RPM',pad.l+25,h-7);ctx.fillText(maxX.toLocaleString('id-ID')+' RPM',w-pad.r-25,h-7);
+}
+window.addEventListener('resize',()=>drawChart(lastPoints));
+addRow(4000,8.5);addRow(6000,10.2);addRow(8000,11.4);addRow(9000,10.8);
+calcCC();
+</script>
+</body>
+</html>
